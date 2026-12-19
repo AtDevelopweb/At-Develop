@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AT Develop | Custom Business Software & Web Solutions</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0f19',
+            cardDark: '#111827',
+            cyanGlow: '#06b6d4',
+            electricBlue: '#3b82f6',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #f3f4f6;
+      font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient glowing background orbs */
+    .bg-glow-1 {
+      position: fixed;
+      top: -10%;
+      left: -10%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.14) 0%, rgba(11, 15, 25, 0) 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .bg-glow-2 {
+      position: fixed;
+      bottom: -15%;
+      right: -10%;
+      width: 55vw;
+      height: 55vw;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(11, 15, 25, 0) 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism utility */
+    .glass {
+      background: rgba(17, 24, 39, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(22, 31, 49, 0.72), rgba(15, 22, 36, 0.82));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(6, 182, 212, 0.14);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(6, 182, 212, 0.45);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px -10px rgba(6, 182, 212, 0.22);
+    }
+
+    /* Gradient Text */
+    .text-gradient {
+      background: linear-gradient(90deg, #22d3ee, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Active filter button */
+    .filter-btn.active {
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 18px rgba(6, 182, 212, 0.35);
+    }
+
+    /* Subtle grid pattern */
+    .grid-bg {
+      background-size: 48px 48px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="grid-bg antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Background Glow Effects -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- 1. STICKY NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition">
+            <span class="font-extrabold text-white text-lg tracking-tight">AT</span>
+          </div>
+          <div>
+            <span class="font-bold text-lg text-white tracking-tight block leading-none">AT Develop</span>
+            <span class="text-[11px] text-cyan-400 font-medium tracking-wider">SKS WEB DEVELOPER</span>
+          </div>
+        </a>
+
+        <!-- Desktop Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-300">
+          <a href="#home" class="hover:text-cyan-400 transition" data-i18n="navHome">Home</a>
+          <a href="#services" class="hover:text-cyan-400 transition" data-i18n="navServices">Services</a>
+          <a href="#portfolio" class="hover:text-cyan-400 transition" data-i18n="navPortfolio">Portfolio</a>
+          <a href="#why-us" class="hover:text-cyan-400 transition" data-i18n="navSkills">Why Us</a>
+          <a href="#contact" class="hover:text-cyan-400 transition" data-i18n="navContact">Contact</a>
+        </nav>
+
+        <!-- Actions: Language Toggle & WhatsApp Quick Btn -->
+        <div class="flex items-center gap-3">
+          <button id="langToggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition" title="Switch Language">
+            <i class="fa-solid fa-language text-sm"></i>
+            <span id="langLabel">සිංහල</span>
+          </button>
+
+          <a href="https://wa.me/94711094820" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-semibold shadow-lg shadow-cyan-500/20 transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>071 109 4820</span>
+          </a>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg bg-white/5 text-gray-300 hover:text-white border border-white/10">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden glass border-t border-white/10 px-4 pt-3 pb-5 space-y-2 text-sm">
+      <a href="#home" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200" data-i18n="navHome">Home</a>
+      <a href="#services" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200" data-i18n="navServices">Services</a>
+      <a href="#portfolio" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200" data-i18n="navPortfolio">Portfolio</a>
+      <a href="#why-us" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200" data-i18n="navSkills">Why Us</a>
+      <a href="#contact" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200" data-i18n="navContact">Contact</a>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION -->
+  <section id="home" class="relative pt-16 pb-20 md:pt-28 md:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-4xl mx-auto">
+      <!-- Location & Developer Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-medium mb-6">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span data-i18n="heroBadge">I. M. Anura Susantha Kumara • Anuradhapura, Sri Lanka</span>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight mb-6">
+        <span data-i18n="heroTitle1">Custom Business</span>
+        <span class="text-gradient block sm:inline" data-i18n="heroTitle2"> Software & Web Solutions</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="text-base sm:text-lg text-gray-400 leading-relaxed max-w-2xl mx-auto mb-10" data-i18n="heroDesc">
+        Fast, offline-capable single-file HTML/JS apps, Firebase cloud sync, POS billing systems, and workshop management software built specifically for Sri Lankan businesses.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#portfolio" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold shadow-xl shadow-cyan-500/25 transition transform hover:-translate-y-0.5">
+          <i class="fa-solid fa-layer-group"></i>
+          <span data-i18n="btnViewSystems">View My Systems</span>
+        </a>
+        <a href="https://wa.me/94711094820?text=Hello%20AT%20Develop%2C%20I%20would%20like%20to%20inquire%20about%20a%20custom%20software%20or%20POS%20system." target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl glass hover:bg-white/10 text-white font-semibold border border-white/15 transition transform hover:-translate-y-0.5">
+          <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
+          <span data-i18n="btnWhatsApp">Contact on WhatsApp</span>
+        </a>
+      </div>
+
+      <!-- Quick Tech Stack Pills -->
+      <div class="mt-14 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 text-xs text-gray-400">
+        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 flex items-center gap-1.5"><i class="fa-brands fa-html5 text-orange-400"></i> HTML5 Single-File</span>
+        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 flex items-center gap-1.5"><i class="fa-brands fa-js text-yellow-400"></i> JavaScript ES6+</span>
+        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 flex items-center gap-1.5"><i class="fa-solid fa-fire text-amber-500"></i> Firebase Realtime DB</span>
+        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 flex items-center gap-1.5"><i class="fa-solid fa-receipt text-cyan-400"></i> Thermal Receipt Print</span>
+        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 flex items-center gap-1.5"><i class="fa-solid fa-barcode text-blue-400"></i> Barcode Labels</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SERVICES SECTION -->
+  <section id="services" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center mb-14">
+      <p class="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-2" data-i18n="servicesTag">What I Build</p>
+      <h2 class="text-3xl md:text-4xl font-bold text-white" data-i18n="servicesTitle">Specialized Software Services</h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Service 1 -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl mb-5">
+          <i class="fa-solid fa-cash-register"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2" data-i18n="srv1Title">Custom POS & Billing Systems</h3>
+        <p class="text-sm text-gray-400 leading-relaxed" data-i18n="srv1Desc">Thermal receipt printing (58mm/80mm), date-range tax reports, secret price barcode labels, cheque tracking, and fast checkout.</p>
+      </div>
+
+      <!-- Service 2 -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col">
+        <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl mb-5">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2" data-i18n="srv2Title">Workshop & Job Management</h3>
+        <p class="text-sm text-gray-400 leading-relaxed" data-i18n="srv2Desc">Digital job cards, quotations, invoices, technician commission calculations, staff payroll, and customer credit tracking.</p>
+      </div>
+
+      <!-- Service 3 -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col">
+        <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl mb-5">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2" data-i18n="srv3Title">Cloud & Offline Web Apps</h3>
+        <p class="text-sm text-gray-400 leading-relaxed" data-i18n="srv3Desc">Firebase Realtime DB multi-branch sync combined with LocalStorage offline reliability and ultra-fast single-file architecture.</p>
+      </div>
+
+      <!-- Service 4 -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-5">
+          <i class="fa-solid fa-laptop-code"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2" data-i18n="srv4Title">Business Websites & Portfolios</h3>
+        <p class="text-sm text-gray-400 leading-relaxed" data-i18n="srv4Desc">Modern, mobile-responsive websites, WhatsApp lead integration, fast hosting setup, and clean Sinhala/English typography.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FEATURED SYSTEMS / PORTFOLIO SECTION -->
+  <section id="portfolio" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+      <div>
+        <p class="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-2" data-i18n="portTag">Proven Solutions</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-white" data-i18n="portTitle">Featured Systems & Projects</h2>
+      </div>
+
+      <!-- Category Filter Buttons -->
+      <div class="flex flex-wrap gap-2" id="filterBar">
+        <button class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 transition" data-filter="all" data-i18n="fltAll">All</button>
+        <button class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 transition" data-filter="pos" data-i18n="fltPos">POS & ERP</button>
+        <button class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 transition" data-filter="workshop" data-i18n="fltWorkshop">Workshop</button>
+        <button class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 transition" data-filter="tools" data-i18n="fltTools">Education & Tools</button>
+      </div>
+    </div>
+
+    <!-- Projects Grid (Populated via JS) -->
+    <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Dynamic Cards -->
+    </div>
+  </section>
+
+  <!-- 5. WHY CHOOSE AT DEVELOP (Stats & Trust) -->
+  <section id="why-us" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="glass rounded-3xl p-8 md:p-12 border border-cyan-500/20 relative overflow-hidden">
+      <div class="text-center mb-12">
+        <p class="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-2" data-i18n="whyTag">Reliability & Security</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-white" data-i18n="whyTitle">Why Choose AT Develop?</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <div class="bg-white/5 rounded-2xl p-5 border border-white/5 text-center">
+          <i class="fa-solid fa-user-lock text-cyan-400 text-2xl mb-3"></i>
+          <h4 class="font-bold text-white text-sm mb-1" data-i18n="trust1Title">Admin Login Locks</h4>
+          <p class="text-xs text-gray-400" data-i18n="trust1Desc">PIN & role-based protection for sensitive reports.</p>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-5 border border-white/5 text-center">
+          <i class="fa-solid fa-database text-blue-400 text-2xl mb-3"></i>
+          <h4 class="font-bold text-white text-sm mb-1" data-i18n="trust2Title">.JSON Backup & Restore</h4>
+          <p class="text-xs text-gray-400" data-i18n="trust2Desc">One-click full data export & instant recovery.</p>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-5 border border-white/5 text-center">
+          <i class="fa-solid fa-wifi text-emerald-400 text-2xl mb-3"></i>
+          <h4 class="font-bold text-white text-sm mb-1" data-i18n="trust3Title">Offline + Cloud Ready</h4>
+          <p class="text-xs text-gray-400" data-i18n="trust3Desc">Works smoothly even without internet connection.</p>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-5 border border-white/5 text-center">
+          <i class="fa-solid fa-shield-halved text-purple-400 text-2xl mb-3"></i>
+          <h4 class="font-bold text-white text-sm mb-1" data-i18n="trust4Title">Anti-Inspect Protection</h4>
+          <p class="text-xs text-gray-400" data-i18n="trust4Desc">Right-click & source protection for client safety.</p>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-5 border border-white/5 text-center sm:col-span-2 lg:col-span-1">
+          <i class="fa-solid fa-headset text-amber-400 text-2xl mb-3"></i>
+          <h4 class="font-bold text-white text-sm mb-1" data-i18n="trust5Title">Local Support</h4>
+          <p class="text-xs text-gray-400" data-i18n="trust5Desc">Affordable pricing & fast Sinhala/English help.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CONTACT SECTION -->
+  <section id="contact" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      <!-- Contact Info -->
+      <div>
+        <p class="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-2" data-i18n="contactTag">Get In Touch</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4" data-i18n="contactTitle">Let's Build Your System</h2>
+        <p class="text-gray-400 text-sm sm:text-base mb-8 leading-relaxed" data-i18n="contactDesc">
+          Need a custom POS, Workshop Management, or Business Web App? Send your requirements directly via WhatsApp for a fast quote.
+        </p>
+
+        <div class="space-y-4">
+          <a href="https://wa.me/94711094820" target="_blank" rel="noopener" class="glass-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl shrink-0">
+              <i class="fa-brands fa-whatsapp"></i>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Phone / WhatsApp</p>
+              <p class="text-white font-bold text-lg">071 109 4820</p>
+            </div>
+          </a>
+
+          <a href="mailto:anura2405@gmail.com" class="glass-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl shrink-0">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Email Address</p>
+              <p class="text-white font-semibold">anura2405@gmail.com</p>
+            </div>
+          </a>
+
+          <div class="glass-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl shrink-0">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Location</p>
+              <p class="text-white font-semibold">Anuradhapura, Sri Lanka</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp Contact Form -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <h3 class="text-xl font-bold text-white mb-6" data-i18n="formTitle">Send Message via WhatsApp</h3>
+        <form id="whatsappForm" onsubmit="sendWhatsApp(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1.5" data-i18n="lblName">Your Name</label>
+            <input type="text" id="custName" required placeholder="e.g. Kamal Perera" class="w-full px-4 py-3 rounded-xl bg-obsidian/70 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1.5" data-i18n="lblBusiness">Business / Shop Type</label>
+            <select id="custBusiness" class="w-full px-4 py-3 rounded-xl bg-obsidian/70 border border-white/10 text-white focus:outline-none focus:border-cyan-500 transition text-sm">
+              <option value="Hardware / Retail POS">Hardware / Retail POS System</option>
+              <option value="Workshop / Service Center">Workshop / Job Management System</option>
+              <option value="Pharmacy / Medical">Pharmacy POS & Expiry Tracker</option>
+              <option value="Distribution / Lorry Stock">Delivery & Lorry Stock Manager</option>
+              <option value="Business Website / Portfolio">Business Website / Portfolio</option>
+              <option value="Other Custom Software">Other Custom Software</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1.5" data-i18n="lblMessage">Project Details</label>
+            <textarea id="custMsg" rows="4" required placeholder="Tell me what features you need..." class="w-full px-4 py-3 rounded-xl bg-obsidian/70 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm resize-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white font-bold shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+            <span data-i18n="btnSendWA">Open in WhatsApp</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FOOTER -->
+  <footer class="border-t border-white/10 bg-obsidian/80 py-8 px-4 text-center">
+    <p class="text-sm text-gray-400">
+      © 2026 <span class="text-white font-semibold">AT Develop</span> | <span class="text-cyan-400">SKS Web Developer</span> - All Rights Reserved.
+    </p>
+    <p class="text-xs text-gray-500 mt-1">Designed & Developed by I. M. Anura Susantha Kumara</p>
+  </footer>
+
+  <!-- PROJECT DETAILS MODAL -->
+  <div id="projectModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-cyan-500/30 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="modalIconBox" class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl mb-4"></div>
+      <p id="modalCategory" class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-1"></p>
+      <h3 id="modalTitle" class="text-2xl font-bold text-white mb-3"></h3>
+      <p id="modalDesc" class="text-sm text-gray-300 leading-relaxed mb-6"></p>
+
+      <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i> Key Features
+      </h4>
+      <ul id="modalFeatures" class="space-y-2 mb-6 text-sm text-gray-300"></ul>
+
+      <div id="modalTags" class="flex flex-wrap gap-2 mb-6"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a id="modalWaBtn" href="https://wa.me/94711094820" target="_blank" rel="noopener" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-semibold text-center flex items-center justify-center gap-2 hover:opacity-90 transition">
+          <i class="fa-brands fa-whatsapp text-base"></i> Request Demo / Price
+        </a>
+        <button onclick="closeModal()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-gray-200 text-sm font-semibold transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[110] hidden glass px-5 py-3 rounded-xl border border-emerald-500/40 text-emerald-300 text-sm font-medium shadow-2xl flex items-center gap-2">
+    <i class="fa-solid fa-check-circle"></i>
+    <span id="toastText">Opening WhatsApp...</span>
+  </div>
+
+  <script>
+    // Portfolio Data
+    const projects = [
+      {
+        id: 'sshc',
+        category: 'workshop',
+        categoryLabel: 'Workshop System',
+        icon: 'fa-solid fa-car-wrench',
+        color: 'text-cyan-400 bg-cyan-500/15 border-cyan-500/30',
+        title: 'S & S Hybrid Care Workshop System',
+        shortDesc: 'Complete workshop management suite with job cards, quotations, invoices, commissions & payroll.',
+        tags: ['HTML5', 'JS', 'Barcode Labels', 'Payroll'],
+        features: [
+          'Digital Job Cards, Quotations & Invoices printing',
+          'Automatic Technician Commission calculation',
+          'Staff Attendance & Monthly Payroll management',
+          'Custom Barcode Label Generator for spare parts',
+          'Offline LocalStorage with .JSON backup & restore'
+        ]
+      },
+      {
+        id: 'smartcool',
+        category: 'workshop',
+        categoryLabel: 'Workshop & Cloud',
+        icon: 'fa-solid fa-snowflake',
+        color: 'text-blue-400 bg-blue-500/15 border-blue-500/30',
+        title: 'Smart Cool Solution',
+        shortDesc: 'Multi-branch inventory and job management system powered by real-time Firebase cloud sync.',
+        tags: ['Firebase', 'Multi-Branch', 'Real-Time Sync'],
+        features: [
+          'Real-time inventory tracking across multiple branches',
+          'Job status tracking from intake to customer delivery',
+          'Cloud synchronization with Firebase Realtime DB',
+          'Admin PIN lock & secure staff access control'
+        ]
+      },
+      {
+        id: 'cshardware',
+        category: 'pos',
+        categoryLabel: 'POS & ERP',
+        icon: 'fa-solid fa-hammer',
+        color: 'text-amber-400 bg-amber-500/15 border-amber-500/30',
+        title: 'CS Hardware POS & Munaweera Hardware',
+        shortDesc: 'Fast thermal billing POS with tax reports, secret price barcode labels & cheque tracking.',
+        tags: ['Thermal Print', 'POS', 'Cheque Tracking'],
+        features: [
+          '58mm / 80mm fast thermal receipt printing',
+          'Date-range Sales, Profit & Tax summary reports',
+          'Secret code cost-price barcode label printing',
+          'Customer credit bills & post-dated cheque alerts'
+        ]
+      },
+      {
+        id: 'pharmacy',
+        category: 'pos',
+        categoryLabel: 'POS & Inventory',
+        icon: 'fa-solid fa-pills',
+        color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
+        title: 'Pharmacy POS & Inventory',
+        shortDesc: 'Smart pharmacy billing system with batch numbers, expiry date alerts & stock control.',
+        tags: ['Batch Tracking', 'Expiry Alerts', 'Thermal Print'],
+        features: [
+          'Medicine batch number & expiry date tracking',
+          'Automatic low-stock & near-expiry warnings',
+          'Fast generic/brand name search billing',
+          'Daily cash drawer & profit reporting'
+        ]
+      },
+      {
+        id: 'softdrinks',
+        category: 'pos',
+        categoryLabel: 'Distribution ERP',
+        icon: 'fa-solid fa-truck-ramp-box',
+        color: 'text-indigo-400 bg-indigo-500/15 border-indigo-500/30',
+        title: 'Soft Drinks Delivery & Lorry Stock Manager',
+        shortDesc: 'Route scheduling, 14-day alerts & automated free-issue bottle calculation for distributors.',
+        tags: ['Route Mgmt', 'Lorry Stock', 'Free-Issue Calc'],
+        features: [
+          'Daily lorry loading & return stock reconciliation',
+          'Automated free-issue bottle & scheme calculation',
+          '14-day credit settlement & overdue shop alerts',
+          'Route-wise sales summary & empty bottle tracking'
+        ]
+      },
+      {
+        id: 'sltechhub',
+        category: 'tools',
+        categoryLabel: 'Tech Platform',
+        icon: 'fa-solid fa-microchip',
+        color: 'text-purple-400 bg-purple-500/15 border-purple-500/30',
+        title: 'SL Tech Hub / ElectroBase SL',
+        shortDesc: 'Subscription platform for electronics technicians to share repair logs, schematics & parts.',
+        tags: ['Firebase Auth', 'Community', 'Schematics'],
+        features: [
+          'Searchable repair logs & fault solutions database',
+          'Schematic diagrams & firmware resource sharing',
+          'Technician subscription & member verification',
+          'Mobile-friendly dark UI for workshop use'
+        ]
+      },
+      {
+        id: 'grade5',
+        category: 'tools',
+        categoryLabel: 'Education',
+        icon: 'fa-solid fa-graduation-cap',
+        color: 'text-pink-400 bg-pink-500/15 border-pink-500/30',
+        title: 'Grade 5 Scholarship & School System',
+        shortDesc: 'Multi-subject question banks, interactive quizzes & printable worksheets for students.',
+        tags: ['Education', 'Printable', 'Sinhala UI'],
+        features: [
+          'Multi-subject MCQ question banks with scoring',
+          'Clean A4 printable worksheets & model papers',
+          'Student progress tracking & instant feedback',
+          'Optimized for Sinhala typography & mobile tablets'
+        ]
+      },
+      {
+        id: 'mediastudios',
+        category: 'tools',
+        categoryLabel: 'Browser Tools',
+        icon: 'fa-solid fa-film',
+        color: 'text-rose-400 bg-rose-500/15 border-rose-500/30',
+        title: 'Browser Media Studios',
+        shortDesc: 'ProCut Studio, KaraokeCut Studio, Screen Recorder Studio & TTS MP3 Studio in the browser.',
+        tags: ['Web Audio API', 'Canvas', 'Zero Install'],
+        features: [
+          'ProCut Studio: Lightweight browser video/audio trimmer',
+          'KaraokeCut Studio: Track preparation & vocal tools',
+          'Screen Recorder Studio: Instant desktop recording',
+          'TTS MP3 Studio: Text-to-Speech export for creators'
+        ]
+      }
+    ];
+
+    // Bilingual Dictionary
+    const translations = {
+      en: {
+        navHome: 'Home',
+        navServices: 'Services',
+        navPortfolio: 'Portfolio',
+        navSkills: 'Why Us',
+        navContact: 'Contact',
+        heroBadge: 'I. M. Anura Susantha Kumara • Anuradhapura, Sri Lanka',
+        heroTitle1: 'Custom Business',
+        heroTitle2: ' Software & Web Solutions',
+        heroDesc: 'Fast, offline-capable single-file HTML/JS apps, Firebase cloud sync, POS billing systems, and workshop management software built specifically for Sri Lankan businesses.',
+        btnViewSystems: 'View My Systems',
+        btnWhatsApp: 'Contact on WhatsApp',
+        servicesTag: 'What I Build',
+        servicesTitle: 'Specialized Software Services',
+        srv1Title: 'Custom POS & Billing Systems',
+        srv1Desc: 'Thermal receipt printing (58mm/80mm), date-range tax reports, secret price barcode labels, cheque tracking, and fast checkout.',
+        srv2Title: 'Workshop & Job Management',
+        srv2Desc: 'Digital job cards, quotations, invoices, technician commission calculations, staff payroll, and customer credit tracking.',
+        srv3Title: 'Cloud & Offline Web Apps',
+        srv3Desc: 'Firebase Realtime DB multi-branch sync combined with LocalStorage offline reliability and ultra-fast single-file architecture.',
+        srv4Title: 'Business Websites & Portfolios',
+        srv4Desc: 'Modern, mobile-responsive websites, WhatsApp lead integration, fast hosting setup, and clean Sinhala/English typography.',
+        portTag: 'Proven Solutions',
+        portTitle: 'Featured Systems & Projects',
+        fltAll: 'All',
+        fltPos: 'POS & ERP',
+        fltWorkshop: 'Workshop',
+        fltTools: 'Education & Tools',
+        whyTag: 'Reliability & Security',
+        whyTitle: 'Why Choose AT Develop?',
+        trust1Title: 'Admin Login Locks',
+        trust1Desc: 'PIN & role-based protection for sensitive reports.',
+        trust2Title: '.JSON Backup & Restore',
+        trust2Desc: 'One-click full data export & instant recovery.',
+        trust3Title: 'Offline + Cloud Ready',
+        trust3Desc: 'Works smoothly even without internet connection.',
+        trust4Title: 'Anti-Inspect Protection',
+        trust4Desc: 'Right-click & source protection for client safety.',
+        trust5Title: 'Local Support',
+        trust5Desc: 'Affordable pricing & fast Sinhala/English help.',
+        contactTag: 'Get In Touch',
+        contactTitle: "Let's Build Your System",
+        contactDesc: 'Need a custom POS, Workshop Management, or Business Web App? Send your requirements directly via WhatsApp for a fast quote.',
+        formTitle: 'Send Message via WhatsApp',
+        lblName: 'Your Name',
+        lblBusiness: 'Business / Shop Type',
+        lblMessage: 'Project Details',
+        btnSendWA: 'Open in WhatsApp',
+        langSwitch: 'සිංහල'
+      },
+      si: {
+        navHome: 'මුල් පිටුව',
+        navServices: 'සේවාවන්',
+        navPortfolio: 'මගේ වැඩ',
+        navSkills: 'විශේෂත්වය',
+        navContact: 'සම්බන්ධ වන්න',
+        heroBadge: 'අයි. එම්. අනුර සුසන්ත කුමාර • අනුරාධපුර, ශ්‍රී ලංකා',
+        heroTitle1: 'ඔබේ ව්‍යාපාරයට ගැළපෙන',
+        heroTitle2: ' නවීන මෘදුකාංග සහ වෙබ් අඩවි',
+        heroDesc: 'ඉන්ටර්නෙට් නොමැතිව වුවද වේගවත්ව වැඩ කරන HTML/JS පද්ධති, Firebase Cloud Sync, POS බිල්පත් පද්ධති සහ Workshop කළමනාකරණ මෘදුකාංග.',
+        btnViewSystems: 'මගේ සිස්ටම් බලන්න',
+        btnWhatsApp: 'WhatsApp පණිවිඩයක් දමන්න',
+        servicesTag: 'අපේ සේවාවන්',
+        servicesTitle: 'විශේෂිත මෘදුකාංග නිර්මාණ',
+        srv1Title: 'POS සහ බිල්පත් පද්ධති',
+        srv1Desc: 'Thermal රිසිට්පත් මුද්‍රණය, බදු වාර්තා (Tax Reports), රහස් මිල Barcode ලේබල් සහ චෙක්පත් කළමනාකරණය.',
+        srv2Title: 'Workshop & Job කළමනාකරණය',
+        srv2Desc: 'Job Cards, Quotations, Invoices, කාර්මිකයන්ගේ කොමිස් මුදල් ගණනය සහ සේවක වැටුප් පද්ධති.',
+        srv3Title: 'Cloud සහ Offline වෙබ් ඇප්ස්',
+        srv3Desc: 'Firebase හරහා ශාඛා කිහිපයක් සම්බන්ධ කිරීම සහ Offline ක්‍රියාත්මක වන වේගවත් Single-File පද්ධති.',
+        srv4Title: 'ව්‍යාපාරික වෙබ් අඩවි නිර්මාණය',
+        srv4Desc: 'ජංගම දුරකථන වලට මනාව ගැළපෙන, WhatsApp සම්බන්ධතා සහිත නවීන වෙබ් අඩවි.',
+        portTag: 'සාර්ථක නිර්මාණ',
+        portTitle: 'ප්‍රධාන මෘදුකාංග සහ ව්‍යාපෘති',
+        fltAll: 'සියල්ල',
+        fltPos: 'POS සහ ERP',
+        fltWorkshop: 'Workshop',
+        fltTools: 'අධ්‍යාපන & Tools',
+        whyTag: 'විශ්වාසනීයත්වය',
+        whyTitle: 'ඇයි AT Develop තෝරාගත යුත්තේ?',
+        trust1Title: 'Admin Login ආරක්ෂාව',
+        trust1Desc: 'වැදගත් වාර්තා සහ දත්ත සඳහා PIN ආරක්ෂාව.',
+        trust2Title: '.JSON Backup & Restore',
+        trust2Desc: 'ක්ලික් එකකින් දත්ත Backup කර ගැනීමේ හැකියාව.',
+        trust3Title: 'Offline + Cloud සූදානම',
+        trust3Desc: 'ඉන්ටර්නෙට් නැති වුණත් බාධාවකින් තොරව වැඩ.',
+        trust4Title: 'Anti-Inspect ආරක්ෂාව',
+        trust4Desc: 'Right-click සහ කේත ආරක්ෂණ පද්ධතිය.',
+        trust5Title: 'දේශීය සහාය',
+        trust5Desc: 'සාධාරණ මිල ගණන් සහ ඉක්මන් සිංහල/ඉංග්‍රීසි සහාය.',
+        contactTag: 'සම්බන්ධ වන්න',
+        contactTitle: 'ඔබේ පද්ධතිය දැන්ම හදාගන්න',
+        contactDesc: 'ඔබේ ව්‍යාපාරයට ගැළපෙන POS, Workshop හෝ වෙබ් පද්ධතියක් ගැන දැනගන්න කෙලින්ම WhatsApp පණිවිඩයක් එවන්න.',
+        formTitle: 'WhatsApp හරහා පණිවිඩයක් එවන්න',
+        lblName: 'ඔබේ නම',
+        lblBusiness: 'ව්‍යාපාරයේ වර්ගය',
+        lblMessage: 'අවශ්‍ය විස්තර',
+        btnSendWA: 'WhatsApp වෙත යවන්න',
+        langSwitch: 'English'
+      }
+    };
+
+    let currentLang = 'en';
+
+    // Render Projects
+    function renderProjects(filter = 'all') {
+      const grid = document.getElementById('projectsGrid');
+      const filtered = filter === 'all' ? projects : projects.filter(p => p.category === filter);
+      
+      grid.innerHTML = filtered.map(p => `
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl border flex items-center justify-center text-xl ${p.color}">
+                <i class="${p.icon}"></i>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">
+                ${p.categoryLabel}
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2 leading-snug">${p.title}</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-4">${p.shortDesc}</p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              ${p.tags.map(t => `<span class="text-[11px] px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">${t}</span>`).join('')}
+            </div>
+          </div>
+          <button onclick="openModal('${p.id}')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-blue-600 border border-white/10 hover:border-transparent text-xs font-semibold text-white transition flex items-center justify-center gap-2">
+            <span>View Details</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Filter Buttons Logic
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    // Modal Functions
+    function openModal(id) {
+      const p = projects.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('modalIconBox').className = `w-12 h-12 rounded-xl border flex items-center justify-center text-xl mb-4 ${p.color}`;
+      document.getElementById('modalIconBox').innerHTML = `<i class="${p.icon}"></i>`;
+      document.getElementById('modalCategory').textContent = p.categoryLabel;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalDesc').textContent = p.shortDesc;
+
+      document.getElementById('modalFeatures').innerHTML = p.features.map(f => `
+        <li class="flex items-start gap-2.5">
+          <i class="fa-solid fa-check text-cyan-400 mt-1 text-xs"></i>
+          <span>${f}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('modalTags').innerHTML = p.tags.map(t => `
+        <span class="text-xs px-3 py-1 rounded-lg bg-white/5 text-gray-300 border border-white/10">${t}</span>
+      `).join('');
+
+      const waMsg = encodeURIComponent(`Hello AT Develop, I'm interested in "${p.title}". Can I get more details and pricing?`);
+      document.getElementById('modalWaBtn').href = `https://wa.me/94711094820?text=${waMsg}`;
+
+      const modal = document.getElementById('projectModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('projectModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('projectModal').addEventListener('click', (e) => {
+      if (e.target.id === 'projectModal') closeModal();
+    });
+
+    // Language Toggle
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'si' : 'en';
+      const dict = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('langLabel').textContent = dict.langSwitch;
+    }
+
+    // WhatsApp Contact Form Submit
+    function sendWhatsApp(e) {
+      e.preventDefault();
+      const name = document.getElementById('custName').value.trim();
+      const biz = document.getElementById('custBusiness').value;
+      const msg = document.getElementById('custMsg').value.trim();
+
+      const fullText = `Hello AT Develop!%0A*Name:* ${encodeURIComponent(name)}%0A*System Needed:* ${encodeURIComponent(biz)}%0A*Details:* ${encodeURIComponent(msg)}`;
+      const url = `https://wa.me/94711094820?text=${fullText}`;
+
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+
+      window.open(url, '_blank');
+    }
+
+    // Mobile Menu
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    function closeMobileMenu() {
+      mobileMenu.classList.add('hidden');
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProjects('all');
+    });
+  </script>
+</body>
+</html>
